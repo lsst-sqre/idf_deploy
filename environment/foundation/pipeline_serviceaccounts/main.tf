@@ -114,6 +114,12 @@ resource "google_storage_bucket_iam_member" "rsp_dev" {
   member = "serviceAccount:${module.rsp_dev_pipeline_accounts.email}"
 }
 
+// Workload identity integration for GitHub Actions
+resource "google_service_account_iam_member" "rsp_dev" {
+  service_account_id = module.rsp_dev_pipeline_accounts.id
+  role               = "roles/iam.workloadIdentityUser"
+  member             = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/attribute.repository_id/${local.idf_deploy_repository_id}"
+}
 // Billing Account to update budgets
 # resource "google_billing_account_iam_member" "rsp_dev" {
 #   billing_account_id = var.billing_account_id

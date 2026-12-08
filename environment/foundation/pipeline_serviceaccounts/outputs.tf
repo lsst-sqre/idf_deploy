@@ -96,3 +96,8 @@ output "alert_dev_iam_email" {
   description = "The service account IAM-format email."
   value       = module.alert_dev_pipeline_accounts.iam_email
 }
+
+// Workload identity poll name for GitHub actions integration
+output "workload_identity_provider" {
+  value = google_iam_workload_identity_pool_provider.idf_deploy.name
+}
