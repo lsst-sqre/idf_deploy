@@ -57,10 +57,10 @@ module "org_disable_service_account_key_create" {
   folder_id       = local.folder_id
   policy_for      = local.parent_resource_type
   policy_type     = "boolean"
-# enforce         = "true" # TURN BACK ON ONCE WE HAVE GENERATED SA KEYS
-#                          # FOR GCS BUTLER
-  enforce         = "false"
-  constraint      = "constraints/iam.disableServiceAccountKeyCreation"
+  # enforce         = "true" # TURN BACK ON ONCE WE HAVE GENERATED SA KEYS
+  #                          # FOR GCS BUTLER
+  enforce    = "false"
+  constraint = "constraints/iam.disableServiceAccountKeyCreation"
 }
 
 # ----------------------------------------
@@ -79,7 +79,7 @@ module "org_disable_automatic_iam_grants" {
 }
 
 # ----------------------------------------
-#   SHIELDED VMS  
+#   SHIELDED VMS
 # ----------------------------------------
 
 module "org_shielded_vms" {
@@ -91,4 +91,30 @@ module "org_shielded_vms" {
   policy_type     = "boolean"
   enforce         = "true"
   constraint      = "constraints/compute.requireShieldedVm"
+}
+
+# -------------------------------------------
+#   ALLOW GITHUB WORKLOAD IDENTITY FEDERATION
+# -------------------------------------------
+
+# Using v2 here just because it uses the Organization Policy v2 API instead of
+# the Cloud Resource Manager v1 API, which is now considered legacy.
+# Theoretically, we should convert all of the other org policy resources too,
+# but there's no practical need to do that now.
+module "automation_workload_identity_providers" {
+  source  = "terraform-google-modules/org-policy/google//modules/org_policy_v2"
+  version = "~> 7.2.0"
+
+  policy_root         = "project"
+  policy_root_id      = module.constants.values.automation_project_id
+  constraint          = "iam.workloadIdentityPoolProviders"
+  policy_type         = "list"
+  inherit_from_parent = false
+
+  rules = [
+    {
+      enforcement = null
+      allow       = ["is:https://token.actions.githubusercontent.com"]
+    }
+  ]
 }

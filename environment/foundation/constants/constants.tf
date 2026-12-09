@@ -10,6 +10,10 @@ locals {
 
     domains_to_allow = ["lsst.cloud"]
 
+    // We're hardcoding the rubin-automation-prod project ID here because it
+    // was created manually as part of the bootstrapping process.
+    automation_project_id = "908641854685"
+
     // Google Workspace / Cloud Identity Google Groups
     groups = {
       org_admins        = "gcp-organization-administrators@lsst.cloud"
