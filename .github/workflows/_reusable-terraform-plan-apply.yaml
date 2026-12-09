@@ -21,6 +21,10 @@ on:
         description: Name of the inherited secret containing GCP credentials
         default: GOOGLE_CREDENTIALS
         type: string
+      gcp_service_account:
+        description: GCP service account to impersonate using Workload Identity Federation. If this is specified, then WIF will be used, and `gcp_credentials_secret` will not be used.
+        default: ""
+        type: string
       apply_on_workflow_dispatch:
         description: Allow a manual invocation to apply on eligible branches
         default: false
@@ -29,7 +33,6 @@ on:
         description: Allow manual applies from other branches when apply_on_workflow_dispatch is enabled
         default: false
         type: boolean
-
 jobs:
   terraform:
     name: Terraform
@@ -45,10 +48,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: GCP login
+      - name: GCP login (service account key)
+        if: inputs.gcp_service_account == ''
         uses: google-github-actions/auth@v3
         with:
           credentials_json: ${{ secrets[inputs.gcp_credentials_secret] }}
+
+      - name: GCP login (Workload Identity Federation)
+        if: inputs.gcp_service_account != ''
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/908641854685/locations/global/workloadIdentityPools/github-actions/providers/idf-deploy
+          service_account: ${{ inputs.gcp_service_account }}
 
       - name: Set up Cloud SDK
         uses: google-github-actions/setup-gcloud@v3
