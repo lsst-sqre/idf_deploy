@@ -27,6 +27,13 @@ resource "google_storage_bucket_iam_member" "rsp_demo_gke" {
   member = "serviceAccount:${module.rsp_demo_gke_pipeline_accounts.email}"
 }
 
+// Workload identity integration for GitHub Actions
+resource "google_service_account_iam_member" "rsp_demo_gke" {
+  service_account_id = module.rsp_demo_gke_pipeline_accounts.id
+  role               = "roles/iam.workloadIdentityUser"
+  member             = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/attribute.repository_id/${local.idf_deploy_repository_id}"
+}
+
 #---------------------------------------------------------------
 // Science Platform Demo Project
 #---------------------------------------------------------------
@@ -50,6 +57,13 @@ resource "google_storage_bucket_iam_member" "rsp_demo" {
   bucket = "lsst-terraform-state"
   role   = "roles/storage.objectAdmin"
   member = "serviceAccount:${module.rsp_demo_pipeline_accounts.email}"
+}
+
+// Workload identity integration for GitHub Actions
+resource "google_service_account_iam_member" "rsp_demo" {
+  service_account_id = module.rsp_demo_pipeline_accounts.id
+  role               = "roles/iam.workloadIdentityUser"
+  member             = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/attribute.repository_id/${local.idf_deploy_repository_id}"
 }
 
 // Billing Account to update budgets
@@ -87,6 +101,13 @@ resource "google_storage_bucket_iam_member" "rsp_dev_gke" {
   bucket = "lsst-terraform-state"
   role   = "roles/storage.objectAdmin"
   member = "serviceAccount:${module.rsp_dev_gke_pipeline_accounts.email}"
+}
+
+// Workload identity integration for GitHub Actions
+resource "google_service_account_iam_member" "rsp_dev_gke" {
+  service_account_id = module.rsp_dev_gke_pipeline_accounts.id
+  role               = "roles/iam.workloadIdentityUser"
+  member             = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/attribute.repository_id/${local.idf_deploy_repository_id}"
 }
 
 #---------------------------------------------------------------
@@ -156,6 +177,13 @@ resource "google_storage_bucket_iam_member" "rsp_int_gke" {
   member = "serviceAccount:${module.rsp_int_gke_pipeline_accounts.email}"
 }
 
+// Workload identity integration for GitHub Actions
+resource "google_service_account_iam_member" "rsp_int_gke" {
+  service_account_id = module.rsp_int_gke_pipeline_accounts.id
+  role               = "roles/iam.workloadIdentityUser"
+  member             = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/attribute.repository_id/${local.idf_deploy_repository_id}"
+}
+
 #---------------------------------------------------------------
 // Science Platform Int
 #---------------------------------------------------------------
@@ -179,6 +207,13 @@ resource "google_storage_bucket_iam_member" "rsp_int" {
   bucket = "lsst-terraform-state"
   role   = "roles/storage.objectAdmin"
   member = "serviceAccount:${module.rsp_int_pipeline_accounts.email}"
+}
+
+// Workload identity integration for GitHub Actions
+resource "google_service_account_iam_member" "rsp_int" {
+  service_account_id = module.rsp_int_pipeline_accounts.id
+  role               = "roles/iam.workloadIdentityUser"
+  member             = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/attribute.repository_id/${local.idf_deploy_repository_id}"
 }
 
 // Billing Account to update budgets
@@ -207,6 +242,13 @@ resource "google_storage_bucket_iam_member" "epo_int" {
   member = "serviceAccount:${module.epo_int_pipeline_accounts.email}"
 }
 
+// Workload identity integration for GitHub Actions
+resource "google_service_account_iam_member" "epo_int" {
+  service_account_id = module.epo_int_pipeline_accounts.id
+  role               = "roles/iam.workloadIdentityUser"
+  member             = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/attribute.repository_id/${local.idf_deploy_repository_id}"
+}
+
 // Billing Account to update budgets
 # resource "google_billing_account_iam_member" "epo_int" {
 #   billing_account_id = var.billing_account_id
@@ -233,6 +275,13 @@ resource "google_storage_bucket_iam_member" "epo_prod" {
   member = "serviceAccount:${module.epo_prod_pipeline_accounts.email}"
 }
 
+// Workload identity integration for GitHub Actions
+resource "google_service_account_iam_member" "epo_prod" {
+  service_account_id = module.epo_prod_pipeline_accounts.id
+  role               = "roles/iam.workloadIdentityUser"
+  member             = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/attribute.repository_id/${local.idf_deploy_repository_id}"
+}
+
 // Billing Account to update budgets
 # resource "google_billing_account_iam_member" "epo_prod" {
 #   billing_account_id = var.billing_account_id
@@ -257,6 +306,13 @@ resource "google_storage_bucket_iam_member" "alert_dev" {
   bucket = "lsst-terraform-state"
   role   = "roles/storage.objectAdmin"
   member = "serviceAccount:${module.alert_dev_pipeline_accounts.email}"
+}
+
+// Workload identity integration for GitHub Actions
+resource "google_service_account_iam_member" "alert_dev" {
+  service_account_id = module.alert_dev_pipeline_accounts.id
+  role               = "roles/iam.workloadIdentityUser"
+  member             = "principalSet://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/attribute.repository_id/${local.idf_deploy_repository_id}"
 }
 
 // Billing Account to update budgets
