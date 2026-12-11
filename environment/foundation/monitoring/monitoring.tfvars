@@ -43,3 +43,5 @@ network_tcp_lb_dashboard_name = "Network TCP Load Balancer Dashboard"
 # PostgreSQL Dashboard
 postgres_dashboard_enable = true
 postgres_dashboard_name = "PostgreSQL Dashboard"
+
+# Serial: 1
