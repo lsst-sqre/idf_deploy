@@ -17,9 +17,13 @@ on:
 jobs:
   terraform:
     name: Terraform
+    permissions:
+      contents: read
+      id-token: write
     uses: ./.github/workflows/_reusable-terraform-plan-apply.yaml
     with:
       working_directory: ./environment/foundation/1-org-b/
       state_prefix: foundation/1-org-b
       tfvars_file: 1-org-b.tfvars
+      gcp_service_account: terraform-sa@rubin-automation-prod.iam.gserviceaccount.com
     secrets: inherit

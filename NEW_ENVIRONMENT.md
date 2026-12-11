@@ -46,13 +46,10 @@ YAML files for each of:
 
 Change the existing environment name to the new environment name.
 
-Finally, as part of the bootstrapping process, rather than renaming, for
-instance, the service key whose value is (in the source environment)
-`${{ secrets.PIPELINE_RSP_DEV_PROJECT }}`, that will need to be
-`${{ secrets.GOOGLE_CREDENTIALS }}` for the moment.  That's because you
-haven't created the project or any of its associated service accounts
-and security keys yet, so it's necessary to bootstrap with broader
-admin credentials.
+During bootstrapping, set `gcp_service_account` to
+`terraform-sa@rubin-automation-prod.iam.gserviceaccount.com`.
+That account has the permissions needed to create the project and its
+dedicated service accounts.
 
 Once again, test this PR by making sure the `Terraform plan` output
 looks OK, and then merge the PR.
@@ -132,17 +129,9 @@ is just "copy an existing definition and replace the environment name".
 Check this PR; when "Terraform plan" gives what look like the right
 results, merge it.
 
-## Key transplantation
-
-At this point a project administrator will need to temporarily enable
-the ability to extract service account keys.  The two service accounts
-just created should have their keys extracted and put into Github
-secrets, as something like `PIPELINE_RSP_DEMO_PROJECT` and
-`PIPELINE_RSP_DEMO_GKE`.
-
-This is not the pattern we ultimately want.  A future set of
-improvements to [idf_deploy](.) will replace this with [keyless
-authentication](https://cloud.google.com/blog/products/identity-security/enabling-keyless-authentication-from-github-actions).
+Include a `roles/iam.workloadIdentityUser` binding for each new account in
+the pipeline service accounts Terraform configuration. Use an existing RSP
+binding as the template.
 
 
 ## Add additional resources
@@ -172,9 +161,9 @@ the PR.
 
 ## Descope GitHub Action accounts
 
-Go back to the [Workflows](.github/workflows) and update the `proj` and
-`gke` workflows to use the new keys just created, rather than
-`GOOGLE_CREDENTIALS`.
+After Terraform applies the service account bindings, set
+`gcp_service_account` in the `proj` and `gke` workflows to the email of
+the corresponding dedicated account.
 
 Merge this PR.  (If you do this earlier, the resource creation will not
 happen as it should, because the SAs don't have correct permissions.)
