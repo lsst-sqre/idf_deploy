@@ -23,8 +23,8 @@ Workflows GitHub Actions are configured to deploy organization level settings, f
 ## Google Cloud authentication
 
 Workflows authenticate through the `idf-deploy` Workload Identity Federation
-provider. Terraform callers need `contents: read` and `id-token: write`. Migrated
-Terraform callers set `gcp_service_account` explicitly.
+provider. Terraform callers need `contents: read` and `id-token: write`. Every
+Terraform caller sets `gcp_service_account` explicitly.
 
 The pipeline service accounts Terraform stack manages the bindings for the
 dedicated RSP accounts.
