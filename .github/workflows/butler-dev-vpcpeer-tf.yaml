@@ -17,9 +17,13 @@ on:
 jobs:
   terraform:
     name: Terraform
+    permissions:
+      contents: read
+      id-token: write
     uses: ./.github/workflows/_reusable-terraform-plan-apply.yaml
     with:
       working_directory: ./environment/deployments/butler-repo/vpc_peering
       state_prefix: butler-repo/dev/vpc_peer
       tfvars_file: ../env/dev-vpcpeer.tfvars
+      gcp_service_account: terraform-sa@rubin-automation-prod.iam.gserviceaccount.com
     secrets: inherit
