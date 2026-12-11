@@ -38,3 +38,5 @@ members      = ["nsedaghat@lsst.cloud","swnelson@lsst.cloud","drbsmart@lsst.clou
 
 # NAT
 nats = [{ name = "cloud-nat" }]
+
+# Serial: 1
