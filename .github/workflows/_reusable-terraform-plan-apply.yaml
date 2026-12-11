@@ -22,7 +22,7 @@ on:
         default: GOOGLE_CREDENTIALS
         type: string
       gcp_service_account:
-        description: GCP service account to impersonate using Workload Identity Federation. If this is specified, then WIF will be used, and `gcp_credentials_secret` will not be used.
+        description: Federated GCP service account email for callers using Workload Identity Federation.
         default: ""
         type: string
       apply_on_workflow_dispatch:
@@ -48,6 +48,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # Keep key authentication available while callers migrate to federation.
       - name: GCP login (service account key)
         if: inputs.gcp_service_account == ''
         uses: google-github-actions/auth@v3
