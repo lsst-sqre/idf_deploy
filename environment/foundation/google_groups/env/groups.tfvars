@@ -6,3 +6,5 @@ id           = "example-group@lsst.cloud"
 managers     = []
 members      = []
 owners       = []
+
+# Serial: 1

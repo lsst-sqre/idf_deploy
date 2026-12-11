@@ -17,13 +17,9 @@ on:
         description: tfvars path relative to the working directory
         required: true
         type: string
-      gcp_credentials_secret:
-        description: Name of the inherited secret containing GCP credentials
-        default: GOOGLE_CREDENTIALS
-        type: string
       gcp_service_account:
-        description: Federated GCP service account email for callers using Workload Identity Federation.
-        default: ""
+        description: Federated GCP service account email.
+        required: true
         type: string
       apply_on_workflow_dispatch:
         description: Allow a manual invocation to apply on eligible branches
@@ -48,15 +44,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      # Keep key authentication available while callers migrate to federation.
-      - name: GCP login (service account key)
-        if: inputs.gcp_service_account == ''
-        uses: google-github-actions/auth@v3
-        with:
-          credentials_json: ${{ secrets[inputs.gcp_credentials_secret] }}
-
-      - name: GCP login (Workload Identity Federation)
-        if: inputs.gcp_service_account != ''
+      - name: GCP login
         uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: projects/908641854685/locations/global/workloadIdentityPools/github-actions/providers/idf-deploy
