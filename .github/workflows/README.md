@@ -20,6 +20,15 @@ Workflows GitHub Actions are configured to deploy organization level settings, f
 | QSERV STABLE GCP PROJECT        | qserv-stable-proj-tf.yaml           | tfvars Pull/Push | Creates prod qserv GCP Project, setups billing              |
 | QSERV STABLE GKE                | qsrv-stable-gke-tf.yaml             | tfvars Pull/Push | Creates and manages settings on qserv prod GKE Cluster      |
 
+## Google Cloud authentication
+
+Workflows authenticate through the `idf-deploy` Workload Identity Federation
+provider. Terraform callers need `contents: read` and `id-token: write`. Migrated
+Terraform callers set `gcp_service_account` explicitly.
+
+The pipeline service accounts Terraform stack manages the bindings for the
+dedicated RSP accounts.
+
 ## Creating new workflows
 When creating a new Google GCP project, two pipelines are normally needed. These two pipelines help reduce the blast radius as well as create different [Terraform State](https://www.terraform.io/docs/state/index.html) files.
 
