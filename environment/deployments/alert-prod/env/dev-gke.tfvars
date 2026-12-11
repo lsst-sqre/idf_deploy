@@ -31,3 +31,5 @@ node_pools = [
     disk_type          = "pd-standard"
   },
 ]
+
+# Serial: 1
