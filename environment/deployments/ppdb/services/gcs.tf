@@ -80,3 +80,38 @@ resource "google_storage_bucket" "diasource_min_ssp_export" {
     }
   }
 }
+
+# Public Exports GCS Bucket, where the promote-chunks job publishes the ZIP file
+# of each day's changes. The files are kept permanently.
+resource "google_storage_bucket" "public_exports" {
+  name          = "ppdb-${var.environment}-public-exports"
+  project       = local.project_id
+  location      = "US-CENTRAL1"
+  storage_class = "STANDARD"
+}
+
+# Changes Temp GCS Bucket, where the promote-chunks job writes the Parquet files
+# of its changes and builds their ZIP file
+resource "google_storage_bucket" "changes_temp" {
+  name          = "ppdb-${var.environment}-changes-temp"
+  project       = local.project_id
+  location      = "US-CENTRAL1"
+  storage_class = "STANDARD"
+
+  # No soft delete, as BigQuery recommends for export buckets, since it can
+  # make an export's file rewrites fail.
+  soft_delete_policy {
+    retention_duration_seconds = 0
+  }
+
+  # Files are kept for a while, so a ZIP file that couldn't be published can be
+  # copied by hand.
+  lifecycle_rule {
+    condition {
+      age = var.changes_temp_gcs_retention_days
+    }
+    action {
+      type = "Delete"
+    }
+  }
+}
