@@ -88,6 +88,7 @@ variable "project_iam_permissions" {
     "roles/artifactregistry.admin",
     "roles/bigquery.admin",
     "roles/cloudfunctions.admin",
+    "roles/cloudscheduler.admin",
     "roles/cloudsql.admin",
     "roles/compute.securityAdmin",
     "roles/dataflow.admin",
