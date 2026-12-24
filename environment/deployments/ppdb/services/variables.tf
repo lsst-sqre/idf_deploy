@@ -176,6 +176,18 @@ variable "promote_chunks_timeout" {
   type        = string
 }
 
+variable "promote_chunks_export_changes_enabled" {
+  description = "Export the changes that each promotion makes"
+  type        = bool
+  default     = false
+}
+
+variable "changes_temp_gcs_retention_days" {
+  description = "Days the files of a changes export are kept before they're deleted"
+  type        = number
+  default     = 7
+}
+
 # Stage Chunk Cloud Run
 
 variable "stage_chunk_cloud_run_min_instance_count" {

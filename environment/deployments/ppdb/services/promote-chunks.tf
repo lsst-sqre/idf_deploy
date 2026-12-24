@@ -16,6 +16,25 @@ resource "google_storage_bucket_iam_member" "cloudrun_promote_chunks_chunk_inges
   member = "serviceAccount:${google_service_account.cloudrun_promote_chunks.email}"
 }
 
+# Write the changes export's files and build their ZIP file
+resource "google_storage_bucket_iam_member" "cloudrun_promote_chunks_changes_temp_object_admin" {
+  bucket = google_storage_bucket.changes_temp.name
+  role   = "roles/storage.objectAdmin"
+  member = "serviceAccount:${google_service_account.cloudrun_promote_chunks.email}"
+}
+
+# Publish the ZIP file, without the right to delete or overwrite one
+resource "google_storage_bucket_iam_member" "cloudrun_promote_chunks_public_exports_object_creator" {
+  bucket = google_storage_bucket.public_exports.name
+  role   = "roles/storage.objectCreator"
+  member = "serviceAccount:${google_service_account.cloudrun_promote_chunks.email}"
+}
+resource "google_storage_bucket_iam_member" "cloudrun_promote_chunks_public_exports_object_viewer" {
+  bucket = google_storage_bucket.public_exports.name
+  role   = "roles/storage.objectViewer"
+  member = "serviceAccount:${google_service_account.cloudrun_promote_chunks.email}"
+}
+
 resource "google_bigquery_dataset_access" "cloudrun_promote_chunks_staging_dataset_editor" {
   dataset_id = google_bigquery_dataset.ppdb_staging.dataset_id
   role       = "roles/bigquery.dataEditor"
@@ -220,6 +239,18 @@ resource "google_cloud_run_v2_job" "promote_chunks" {
         env {
           name  = "CLOUDSQL_DB_NAME"
           value = var.promote_chunks_db_name
+        }
+        env {
+          name  = "PPDB_EXPORT_CHANGES_ENABLED"
+          value = tostring(var.promote_chunks_export_changes_enabled)
+        }
+        env {
+          name  = "PPDB_EXPORT_CHANGES_TEMP_BUCKET"
+          value = google_storage_bucket.changes_temp.name
+        }
+        env {
+          name  = "PPDB_EXPORT_CHANGES_PUBLIC_BUCKET"
+          value = google_storage_bucket.public_exports.name
         }
         env {
           name  = "PROJECT_ID"
