@@ -779,3 +779,34 @@ resource "google_project_iam_member" "gafaelfawr_cloudsql_instance_user" {
   role    = "roles/cloudsql.instanceUser"
   member  = "serviceAccount:${local.gafaelfawr_service_account}"
 }
+
+# IAM database users for the TAP services for passwordless login
+# The map is from service account name to database role.
+locals {
+  tap_iam_database_users = {
+    "obsforgetap" = "obsforgetap"
+    "ppdbtap"     = "ppdbtap"
+    "ssotap"      = "ssotap"
+    "tap-service" = "tap"
+    "usertap"     = "usertap"
+  }
+}
+
+resource "google_sql_user" "tap_iam_sql_user" {
+  for_each = local.tap_iam_database_users
+
+  project        = var.project_id
+  name           = trimsuffix(module.service_accounts.service_accounts_map[each.key].email, ".gserviceaccount.com")
+  instance       = module.db_science_platform.name
+  type           = "CLOUD_IAM_SERVICE_ACCOUNT"
+  database_roles = [each.value]
+  depends_on     = [module.db_science_platform]
+}
+
+resource "google_project_iam_member" "tap_cloudsql_instance_user" {
+  for_each = local.tap_iam_database_users
+
+  project = var.project_id
+  role    = "roles/cloudsql.instanceUser"
+  member  = module.service_accounts.service_accounts_map[each.key].member
+}
