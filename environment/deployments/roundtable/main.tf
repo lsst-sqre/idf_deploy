@@ -134,6 +134,9 @@ resource "google_service_account" "vault_server_sa" {
   display_name = "Vault Server"
   description  = "Terraform-managed service account for Vault server"
   project      = module.project_factory.project_id
+
+  // This account is not currently used.
+  disabled = true
 }
 
 // Use Workload Identity to have the service run as the appropriate service
