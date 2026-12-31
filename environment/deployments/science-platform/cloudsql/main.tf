@@ -233,13 +233,6 @@ resource "random_password" "times-square" {
   special = false
 }
 
-resource "random_password" "vo-cutouts" {
-  length  = 24
-  numeric = true
-  upper   = true
-  special = false
-}
-
 resource "random_password" "wobbly" {
   length  = 24
   numeric = true
@@ -342,11 +335,6 @@ module "db_science_platform" {
       collation = "en_US.UTF8"
     },
     {
-      name      = "vo-cutouts"
-      charset   = "UTF8"
-      collation = "en_US.UTF8"
-    },
-    {
       name      = "wobbly"
       charset   = "UTF8"
       collation = "en_US.UTF8"
@@ -405,11 +393,6 @@ module "db_science_platform" {
       random_password = false
     },
     {
-      name            = "vo-cutouts"
-      password        = random_password.vo-cutouts.result
-      random_password = false
-    },
-    {
       name            = "ppdbtap"
       password        = random_password.ppdbtap.result
       random_password = false
@@ -465,7 +448,6 @@ module "cutouts_bucket" {
 }
 
 locals {
-  cutout_service_account     = module.service_accounts.service_accounts_map["vo-cutouts"].email
   gafaelfawr_service_account = module.service_accounts.service_accounts_map["gafaelfawr"].email
 }
 
@@ -489,25 +471,35 @@ module "service_accounts" {
     "tap-service",
     "times-square",
     "usertap",
-    "vo-cutouts",
     "wobbly",
   ]
   project_roles = ["${var.project_id}=>roles/cloudsql.client"]
 }
 
-resource "google_storage_bucket_iam_binding" "cutouts-bucket-ro-iam-binding" {
-  bucket = module.cutouts_bucket.name
-  role   = "roles/storage.objectViewer"
-  members = [
-    "serviceAccount:${local.cutout_service_account}",
-  ]
+# Service account for vo-cutouts. This is separate from the service accounts
+# above because vo-cutouts stores its jobs in Wobbly and therefore does not
+# need the Cloud SQL role granted to those accounts. It should only have access
+# to its own GCS bucket.
+resource "google_service_account" "vo_cutouts" {
+  project      = var.project_id
+  account_id   = "vo-cutouts"
+  display_name = "vo-cutouts"
+  description  = "Terraform-managed service account for vo-cutouts GCS access"
 }
 
+# Keep the existing service account rather than deleting and recreating it.
+moved {
+  from = module.service_accounts.google_service_account.service_accounts["vo-cutouts"]
+  to   = google_service_account.vo_cutouts
+}
+
+# vo-cutouts needs create and get on result objects. It also needs delete,
+# since retrying an upload may overwrite an object that was already stored.
 resource "google_storage_bucket_iam_binding" "cutouts-bucket-rw-iam-binding" {
   bucket = module.cutouts_bucket.name
-  role   = "roles/storage.legacyBucketWriter"
+  role   = "roles/storage.objectUser"
   members = [
-    "serviceAccount:${local.cutout_service_account}"
+    google_service_account.vo_cutouts.member,
   ]
 }
 
@@ -548,7 +540,7 @@ resource "google_service_account_iam_member" "times_square_sa_wi" {
 }
 
 resource "google_service_account_iam_member" "vo_cutouts_sa_wi" {
-  service_account_id = module.service_accounts.service_accounts_map["vo-cutouts"].name
+  service_account_id = google_service_account.vo_cutouts.name
   role               = "roles/iam.workloadIdentityUser"
   member             = "serviceAccount:${var.project_id}.svc.id.goog[vo-cutouts/vo-cutouts]"
 }
@@ -759,9 +751,9 @@ resource "google_service_account_iam_member" "tap_sa_token" {
 # the GKE service account token without requiring an exported secret key
 # for the underlying Google service account.
 resource "google_service_account_iam_member" "vo_cutouts_sa_token" {
-  service_account_id = module.service_accounts.service_accounts_map["vo-cutouts"].name
+  service_account_id = google_service_account.vo_cutouts.name
   role               = "roles/iam.serviceAccountTokenCreator"
-  member             = "serviceAccount:${local.cutout_service_account}"
+  member             = google_service_account.vo_cutouts.member
 }
 
 # Create the IAM database user for Gafaelfawr, which is switching over to IAM
