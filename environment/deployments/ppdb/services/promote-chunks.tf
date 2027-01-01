@@ -82,10 +82,10 @@ resource "google_project_iam_member" "promote_chunks_workflow_cloudrun_developer
   member  = "serviceAccount:${google_service_account.promote_chunks_workflow.email}"
 }
 
-resource "google_project_iam_member" "promote_chunks_workflow_token_creator" {
-  project = local.project_id
-  role    = "roles/iam.serviceAccountTokenCreator"
-  member  = "serviceAccount:${google_service_account.promote_chunks_workflow.email}"
+resource "google_service_account_iam_member" "promote_chunks_workflow_token_creator" {
+  service_account_id = google_service_account.promote_chunks_workflow.name
+  role               = "roles/iam.serviceAccountTokenCreator"
+  member             = "serviceAccount:${google_service_account.promote_chunks_workflow.email}"
 }
 
 
@@ -171,12 +171,12 @@ resource "google_cloud_run_v2_job" "promote_chunks" {
     google_secret_manager_secret_iam_member.sentry_dsn_accessor,
     google_project_iam_member.cloudrun_deploy_functions_developer,
     google_project_iam_member.cloudrun_deploy_run_developer,
-    google_project_iam_member.cloudrun_deploy_service_account_user,
+    google_service_account_iam_member.cloudrun_deploy_service_account_user,
     google_project_iam_member.cloudrun_deploy_builds_editor,
     google_project_iam_member.cloudrun_deploy_artifact_registry_writer,
     google_project_iam_member.cloudrun_deploy_storage_admin,
     google_project_iam_member.cloudrun_deploy_storage_object_admin,
-    google_project_iam_member.cloudrun_deploy_service_account_token_creator,
+    google_service_account_iam_member.cloudrun_deploy_service_account_token_creator,
   ]
 
   template {

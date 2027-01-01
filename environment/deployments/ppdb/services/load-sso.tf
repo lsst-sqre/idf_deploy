@@ -138,12 +138,12 @@ resource "google_cloudfunctions2_function" "load_sso" {
     google_secret_manager_secret_iam_member.sentry_dsn_accessor,
     google_project_iam_member.cloudrun_deploy_functions_developer,
     google_project_iam_member.cloudrun_deploy_run_developer,
-    google_project_iam_member.cloudrun_deploy_service_account_user,
+    google_service_account_iam_member.cloudrun_deploy_service_account_user,
     google_project_iam_member.cloudrun_deploy_builds_editor,
     google_project_iam_member.cloudrun_deploy_artifact_registry_writer,
     google_project_iam_member.cloudrun_deploy_storage_admin,
     google_project_iam_member.cloudrun_deploy_storage_object_admin,
-    google_project_iam_member.cloudrun_deploy_service_account_token_creator,
+    google_service_account_iam_member.cloudrun_deploy_service_account_token_creator,
   ]
 
   build_config {
