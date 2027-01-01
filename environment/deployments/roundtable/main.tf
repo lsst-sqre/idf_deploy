@@ -260,10 +260,10 @@ resource "google_project_iam_member" "grafana_datasource_syncer_monitoring_viewe
   member  = google_service_account.grafana_datasource_syncer.member
 }
 
-resource "google_project_iam_member" "grafana_datasource_syncer_service_account_token_creator" {
-  project = module.project_factory.project_id
-  role    = "roles/iam.serviceAccountTokenCreator"
-  member  = google_service_account.grafana_datasource_syncer.member
+resource "google_service_account_iam_member" "grafana_datasource_syncer_service_account_token_creator" {
+  service_account_id = google_service_account.grafana_datasource_syncer.name
+  role               = "roles/iam.serviceAccountTokenCreator"
+  member             = google_service_account.grafana_datasource_syncer.member
 }
 
 // Resources for Vault Server storage backups
