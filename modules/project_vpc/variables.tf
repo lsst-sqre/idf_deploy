@@ -49,6 +49,12 @@ variable "default_service_account" {
   default     = "keep"
 }
 
+variable "create_project_sa" {
+  description = "Whether to create the project-service-account service account. This is separate from the Google-created default service accounts."
+  type        = bool
+  default     = true
+}
+
 variable "vpc_type" {
   description = "The type of VPC to attach the project to. Possible options are base or null. Default is null."
   type        = string
