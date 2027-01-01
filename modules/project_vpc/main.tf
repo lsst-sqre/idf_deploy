@@ -9,6 +9,7 @@ module "project" {
   billing_account         = var.billing_account
   folder_id               = var.folder_id
   default_service_account = var.default_service_account
+  create_project_sa       = var.create_project_sa
 
   svpc_host_project_id = var.vpc_type == "" ? "" : data.google_compute_network.shared_vpc[0].project
   shared_vpc_subnets   = var.vpc_type == "" ? [] : data.google_compute_network.shared_vpc[0].subnetworks_self_links # Optional: To enable subnetting, to replace to "module.networking_project.subnetwork_self_link"

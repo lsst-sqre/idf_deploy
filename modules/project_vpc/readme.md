@@ -29,6 +29,7 @@ Full examples are in the [examples](./examples) folder.
 | application\_name | The name of application where GCP resources relate | `string` | n/a | yes |
 | billing\_account | The ID of the billing account to associated this project with | `string` | n/a | yes |
 | cost\_centre | The cost centre that links to the application | `string` | n/a | yes |
+| create\_project\_sa | Whether to create the project-service-account service account. This is separate from the Google-created default service accounts. | `bool` | `true` | no |
 | default\_region | The default region to place subnetwork | `string` | `"us-west1"` | no |
 | default\_service\_account | Project default service account setting: can be one of delete, deprivilege, disable, or keep. | `string` | `"keep"` | no |
 | environment | The environment the single project belongs to | `string` | n/a | yes |

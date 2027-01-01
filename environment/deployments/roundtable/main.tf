@@ -12,6 +12,7 @@ module "project_factory" {
   subnets                     = var.subnets
   secondary_ranges            = var.secondary_ranges
   routing_mode                = var.routing_mode
+  create_project_sa           = false
 }
 
 module "iam_admin" {
@@ -481,17 +482,6 @@ resource "google_storage_bucket_iam_member" "prodromos_read_write" {
   bucket = module.prodromos_state_bucket.name
   role   = "roles/storage.objectAdmin"
   member = "serviceAccount:${google_service_account.atlantis.email}"
-}
-
-module "service_account_cluster" {
-  source     = "terraform-google-modules/service-accounts/google"
-  version    = "~> 4.4.3"
-  project_id = module.project_factory.project_id
-  prefix     = var.environment
-  names      = ["cluster"]
-  project_roles = [
-    "${module.project_factory.project_id}=>roles/container.clusterAdmin",
-  ]
 }
 
 module "firewall_cert_manager" {
