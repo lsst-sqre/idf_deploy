@@ -12,6 +12,7 @@ module "project_factory" {
   subnets                     = var.subnets
   secondary_ranges            = var.secondary_ranges
   routing_mode                = var.routing_mode
+  create_project_sa           = false
 }
 
 module "iam_admin" {
@@ -19,31 +20,6 @@ module "iam_admin" {
   project                 = module.project_factory.project_id
   project_iam_permissions = var.project_iam_permissions
   member                  = "gcp-${var.application_name}-administrators@lsst.cloud"
-}
-
-resource "google_service_account" "datalinker_sa" {
-  account_id   = "datalinker"
-  display_name = "datalinker web service"
-  description  = "Terraform-managed service account for GCS access"
-  project      = module.project_factory.project_id
-}
-
-resource "google_service_account_iam_member" "datalinker_sa_wi" {
-  service_account_id = google_service_account.datalinker_sa.name
-  role               = "roles/iam.workloadIdentityUser"
-  member             = "serviceAccount:${module.project_factory.project_id}.svc.id.goog[datalinker/datalinker]"
-}
-
-resource "google_service_account" "gar_sa" {
-  account_id   = "cachemachine-wi"
-  display_name = "Created by Terraform"
-  project      = module.project_factory.project_id
-}
-
-resource "google_service_account_iam_member" "gar_sa_wi" {
-  service_account_id = google_service_account.gar_sa.name
-  role               = "roles/iam.workloadIdentityUser"
-  member             = "serviceAccount:${module.project_factory.project_id}.svc.id.goog[cachemachine/cachemachine]"
 }
 
 resource "google_service_account" "nublado_gar_sa" {
@@ -58,24 +34,6 @@ resource "google_service_account_iam_member" "nublado_gar_sa_wi" {
   member             = "serviceAccount:${module.project_factory.project_id}.svc.id.goog[nublado/nublado-controller]"
 }
 
-resource "google_service_account" "dns_validator_sa" {
-  account_id   = "dns-validator-wi"
-  display_name = "Created by Terraform"
-  project      = module.project_factory.project_id
-}
-
-resource "google_service_account_iam_member" "dns_validator_sa_wi" {
-  service_account_id = google_service_account.dns_validator_sa.name
-  role               = "roles/iam.workloadIdentityUser"
-  member             = "serviceAccount:${module.project_factory.project_id}.svc.id.goog[linters/linters]"
-}
-
-resource "google_project_iam_member" "dns_validator_sa_dns" {
-  role    = "roles/compute.viewer"
-  member  = "serviceAccount:${google_service_account.dns_validator_sa.email}"
-  project = module.project_factory.project_id
-}
-
 resource "google_service_account" "hips_sa" {
   account_id   = "crawlspace-hips"
   display_name = "HiPS web service"
@@ -87,20 +45,6 @@ resource "google_service_account_iam_member" "hips_sa_wi" {
   service_account_id = google_service_account.hips_sa.name
   role               = "roles/iam.workloadIdentityUser"
   member             = "serviceAccount:${module.project_factory.project_id}.svc.id.goog[hips/hips]"
-}
-
-resource "google_service_account" "sqlproxy_butler_int_sa" {
-  count        = var.environment != "stable" ? 1 : 0
-  account_id   = "sqlproxy-butler-int"
-  display_name = "Created by Terraform"
-  project      = module.project_factory.project_id
-}
-
-resource "google_service_account_iam_member" "sqlproxy_butler_int_sa" {
-  count              = var.environment != "stable" ? 1 : 0
-  service_account_id = google_service_account.sqlproxy_butler_int_sa[count.index].name
-  role               = "roles/iam.workloadIdentityUser"
-  member             = "serviceAccount:${module.project_factory.project_id}.svc.id.goog[sqlproxy-cross-project/sqlproxy-butler-int]"
 }
 
 // In-cluster Grafana access
@@ -213,17 +157,6 @@ module "nat" {
     name    = "cloud-nat",
     nat_ips = google_compute_address.static.*.name
   }]
-}
-
-module "service_account_cluster" {
-  source     = "terraform-google-modules/service-accounts/google"
-  version    = "~> 4.4.3"
-  project_id = module.project_factory.project_id
-  prefix     = var.environment
-  names      = ["cluster"]
-  project_roles = [
-    "${module.project_factory.project_id}=>roles/container.clusterAdmin",
-  ]
 }
 
 module "firewall_cert_manager" {
