@@ -1,22 +1,3 @@
-resource "google_service_account" "filestore_tool_sa" {
-  account_id   = "filestore-tool"
-  display_name = "filestore tool account"
-  description  = "Terraform-managed service account for Filestore access"
-  project      = module.project_factory.project_id
-}
-
-resource "google_service_account_iam_member" "filestore_tool_sa_wi" {
-  service_account_id = google_service_account.filestore_tool_sa.name
-  role               = "roles/iam.workloadIdentityUser"
-  member             = "serviceAccount:${module.project_factory.project_id}.svc.id.goog[filestore-backup/filestore-backup]"
-}
-
-resource "google_project_iam_member" "filestore_tool_sa_file" {
-  role    = "roles/file.editor"
-  member  = google_service_account.filestore_tool_sa.member
-  project = module.project_factory.project_id
-}
-
 module "filestore_volumes" {
   for_each = tomap({
     for voldef in var.filestore_definitions : "${voldef.name}" => voldef
